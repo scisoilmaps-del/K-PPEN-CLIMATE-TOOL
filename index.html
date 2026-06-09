@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Köppen Climate Classification by State</title>
+<style>
+  :root{
+    --green:#5f8a5b;
+    --green-dark:#35663b;
+    --green-soft:#eef6ec;
+    --ink:#111;
+    --muted:#6f6a62;
+    --line:#d8d2c8;
+    --paper:#fbfaf7;
+    --white:#fff;
+    --shadow:0 14px 34px rgba(33,48,31,.11);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color:var(--ink);
+    background:linear-gradient(180deg,#fff 0%,#fbfaf7 100%);
+  }
+  .wrap{max-width:1120px;margin:0 auto;padding:34px 18px 54px}
+  .hero{
+    border:1px solid var(--line);
+    border-radius:24px;
+    background:var(--white);
+    box-shadow:var(--shadow);
+    padding:28px;
+    margin-bottom:22px;
+  }
+  .eyebrow{letter-spacing:.28em;color:var(--green);font-weight:900;font-size:18px;margin-bottom:12px}
+  h1{font-size:38px;line-height:1.06;margin:0 0 10px;letter-spacing:-.035em}
+  .sub{font-size:17px;line-height:1.5;color:var(--muted);max-width:860px;margin:0}
+  .grid{display:grid;grid-template-columns:1.05fr .95fr;gap:20px;align-items:start}
+  .card{
+    border:1px solid var(--line);
+    background:var(--white);
+    border-radius:22px;
+    padding:22px;
+    box-shadow:0 8px 22px rgba(30,37,28,.06);
+  }
+  .step{letter-spacing:.26em;color:var(--green);font-weight:900;font-size:17px;margin:0 0 16px;text-transform:uppercase}
+  h2{font-size:28px;line-height:1.12;margin:0 0 18px;letter-spacing:-.025em}
+  label{display:block;font-weight:800;margin:0 0 8px;font-size:15px;color:#282520}
+  select,input{
+    width:100%;height:54px;border:2px solid var(--line);border-radius:12px;background:#fff;
+    font-size:16px;font-weight:700;color:#27231e;padding:0 14px;outline:none;
+  }
+  select:focus,input:focus{border-color:var(--green-dark);box-shadow:0 0 0 4px rgba(95,138,91,.16)}
+  .help{font-size:13px;color:var(--muted);line-height:1.42;margin:8px 0 0}
+  .buttons{display:flex;gap:14px;flex-wrap:wrap;margin-top:18px}
+  .clim-btn{
+    border:3px solid var(--line);background:#fff;color:#716c64;border-radius:5px;
+    min-height:76px;padding:0 28px;font-size:25px;font-weight:900;letter-spacing:-.03em;
+    display:flex;align-items:center;justify-content:center;gap:14px;
+  }
+  .clim-btn.active{border-color:var(--green-dark);background:var(--green-soft);color:#111}
+  .dot{width:14px;height:14px;border-radius:999px;background:var(--green);display:none;flex:0 0 14px}.active .dot{display:block}
+  .resultHead{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:14px}
+  .stateName{font-size:28px;font-weight:950;letter-spacing:-.03em;margin:0}
+  .badge{font-size:13px;font-weight:900;border-radius:999px;padding:8px 11px;background:#f2eee7;color:#655f55;white-space:nowrap}
+  .summary{font-size:15px;line-height:1.5;color:#5e594f;margin:0 0 16px}
+  .zoneList{display:grid;gap:10px;margin:16px 0}
+  .zone{
+    display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:stretch;
+    border:1px solid #ded8ce;border-radius:15px;overflow:hidden;background:#fff;
+  }
+  .swatch{min-height:76px;display:flex;align-items:center;justify-content:center;font-weight:950;font-size:18px;color:#111;text-shadow:0 1px rgba(255,255,255,.45);border-right:1px solid rgba(0,0,0,.12)}
+  .zoneBody{padding:12px 12px 12px 0}.zoneTitle{font-weight:950;font-size:17px;margin-bottom:3px}.zoneMeta{font-size:13.5px;color:#686259;line-height:1.38}.pct{font-weight:900;color:#201d19}
+  .groupBox{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:18px}.groupTile{border:1px solid var(--line);border-radius:14px;padding:12px;background:#fff;min-height:74px}.groupTile.active{border:2px solid var(--green-dark);background:var(--green-soft)}.groupLetter{font-size:19px;font-weight:950}.groupLabel{font-size:12px;color:var(--muted);font-weight:800;margin-top:2px}
+  .legend{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.leg{display:flex;align-items:center;gap:8px;border:1px solid #ded8ce;border-radius:10px;padding:8px;background:#fff;font-size:12.5px;font-weight:800;color:#39352f}.legColor{width:20px;height:20px;border-radius:4px;border:1px solid rgba(0,0,0,.18);flex:0 0 20px}
+  .note{border-left:5px solid var(--green);background:var(--green-soft);border-radius:12px;padding:13px 14px;margin-top:16px;color:#464238;font-size:14px;line-height:1.45}
+  .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}.btn{border:0;background:var(--green-dark);color:#fff;border-radius:12px;padding:13px 16px;font-weight:950;font-size:14px;cursor:pointer}.btn.secondary{background:#eee9df;color:#322e28}.output{margin-top:16px;display:none}.output textarea{width:100%;min-height:130px;border:2px solid var(--line);border-radius:14px;padding:12px;font-size:13px;line-height:1.45;color:#37332e;background:#fffdf9}
+  footer{font-size:12px;color:#777168;line-height:1.45;margin-top:18px}.smallCaps{text-transform:uppercase;letter-spacing:.12em;font-weight:950;color:var(--green);font-size:12px;margin-bottom:8px}
+  @media (max-width:860px){.grid{grid-template-columns:1fr}.legend{grid-template-columns:repeat(2,1fr)}.groupBox{grid-template-columns:repeat(2,1fr)}h1{font-size:31px}.clim-btn{font-size:22px;min-height:68px;padding:0 20px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="hero">
+    <div class="eyebrow">KÖPPEN CLIMATE TOOL</div>
+    <h1>Climate Classification by State</h1>
+    <p class="sub">Select a U.S. state to identify the dominant Köppen climate group and the likely climate subtypes present in that state. Color coding follows the Köppen map legend from the reference PDF: tropical blues, dry reds/yellows, temperate greens, continental blues/purples/teals, and polar grays.</p>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <p class="step">Step 1</p>
+      <h2>Climate type</h2>
+      <label for="stateSelect">Choose state</label>
+      <select id="stateSelect"></select>
+      <p class="help">State-level results are a screening estimate. Local elevation, coastal influence, and county location can shift the exact subtype.</p>
+      <div class="buttons" id="majorButtons"></div>
+      <div class="note"><strong>Use case:</strong> Use this as a simple logging field for climate context. For field-level modeling or reporting, pair it with county, ZIP, or GPS-based climate lookup.</div>
+    </section>
+
+    <section class="card">
+      <p class="step">Step 2</p>
+      <div class="resultHead"><h2 class="stateName" id="stateName">State</h2><span class="badge" id="confidence">State estimate</span></div>
+      <p class="summary" id="summary"></p>
+      <div class="smallCaps">Likely Köppen classes</div>
+      <div class="zoneList" id="zoneList"></div>
+      <div class="smallCaps">Major climate groups present</div>
+      <div class="groupBox" id="groupBox"></div>
+      <div class="actions"><button class="btn" onclick="downloadCSV()">Download CSV</button><button class="btn secondary" onclick="copySummary()">Copy Summary</button></div>
+      <div class="output" id="output"><textarea id="copyBox" readonly></textarea></div>
+    </section>
+  </div>
+
+  <section class="card" style="margin-top:20px">
+    <p class="step">Reference Legend</p>
+    <h2>Color-coded Köppen subtypes</h2>
+    <div class="legend" id="legend"></div>
+    <footer>Reference: Köppen climate classification map and legend from the uploaded Britannica PDF. This tool translates that visual classification system into a practical state-level picker; it is not a substitute for a site-specific climate raster or county-level geospatial lookup.</footer>
+  </section>
+</div>
+
+<script>
+const COLORS={
+ Af:'#1512f3',Am:'#1f83e6',Aw:'#3eabe8',BWh:'#ff0b00',BWk:'#ff9aa0',BSh:'#ffa400',BSk:'#ffe077',
+ Csa:'#f7ff00',Csb:'#d6d900',Cwa:'#88f08e',Cwb:'#56bf70',Cwc:'#279b3b',Cfa:'#c9ff42',Cfb:'#55ee35',Cfc:'#18b60b',
+ Dsa:'#ee00ef',Dsb:'#c10ec7',Dsc:'#8f328c',Dsd:'#855d93',Dwa:'#9da6ed',Dwb:'#4b76dc',Dwc:'#4450aa',Dwd:'#2b078d',
+ Dfa:'#19dce8',Dfb:'#44b7e9',Dfc:'#119096',Dfd:'#07546d',ET:'#bdbdb8',EF:'#646461'
+};
+const NAMES={Af:'Tropical rainforest',Am:'Tropical monsoon',Aw:'Tropical wet/dry savanna',BWh:'Hot desert',BWk:'Cold desert',BSh:'Hot semi-arid',BSk:'Cold semi-arid',Csa:'Hot-summer Mediterranean',Csb:'Warm-summer Mediterranean',Cwa:'Humid subtropical, dry winter',Cwb:'Subtropical highland, dry winter',Cwc:'Cold subtropical highland',Cfa:'Humid subtropical',Cfb:'Marine west coast / oceanic',Cfc:'Subpolar oceanic',Dsa:'Hot-summer continental, dry summer',Dsb:'Warm-summer continental, dry summer',Dsc:'Subarctic, dry summer',Dsd:'Severe subarctic, dry summer',Dwa:'Hot-summer continental, dry winter',Dwb:'Warm-summer continental, dry winter',Dwc:'Subarctic, dry winter',Dwd:'Severe subarctic, dry winter',Dfa:'Hot-summer humid continental',Dfb:'Warm-summer humid continental',Dfc:'Subarctic',Dfd:'Severe subarctic',ET:'Tundra',EF:'Ice cap'};
+const GROUPS={A:'Tropical',B:'Arid / Dry',C:'Temperate',D:'Continental',E:'Polar'};
+function groupOf(code){return code[0]==='E'?'E':code[0]}
+const DATA={
+ 'Alabama':{primary:'C',zones:[['Cfa',92,'statewide dominant humid subtropical climate'],['Cfb',8,'higher Appalachian areas in the northeast']]},
+ 'Alaska':{primary:'D',zones:[['Dfc',52,'interior and large subarctic areas'],['ET',30,'northern and high elevation tundra'],['Cfc',12,'southern coastal maritime belt'],['EF',6,'icefields and highest glaciated terrain']]},
+ 'Arizona':{primary:'B',zones:[['BWh',38,'low desert including Sonoran and lower Colorado River areas'],['BSk',28,'high desert and plateau areas'],['BWk',18,'cooler desert basins'],['Csa',10,'warmer uplands with Mediterranean influence'],['Dfb',6,'highest mountain areas']]},
+ 'Arkansas':{primary:'C',zones:[['Cfa',95,'dominant humid subtropical climate'],['Dfa',5,'cooler northern uplands transition']]},
+ 'California':{primary:'C',zones:[['Csa',35,'coastal valleys and much of central/southern California Mediterranean'],['Csb',18,'cooler coast and northern coastal belt'],['BWh',17,'low desert southeast'],['BSk',14,'interior dry valleys and high desert'],['BWk',8,'cold desert east of Sierra'],['Dsb',8,'Sierra Nevada and high mountains']]},
+ 'Colorado':{primary:'B',zones:[['BSk',45,'plains, valleys, and high dry basins'],['Dfb',24,'cooler mountain and foothill zones'],['Dfc',16,'high mountain subarctic areas'],['BWk',10,'dry western valleys'],['ET',5,'alpine tundra']]},
+ 'Connecticut':{primary:'D',zones:[['Dfa',58,'warmer lowlands and southern areas'],['Dfb',42,'cooler interior and northern uplands']]},
+ 'Delaware':{primary:'C',zones:[['Cfa',100,'humid subtropical coastal and inland lowland climate']]},
+ 'Florida':{primary:'C',zones:[['Cfa',62,'north and central humid subtropical areas'],['Aw',28,'south Florida tropical wet/dry areas'],['Am',10,'far southern coastal and Keys monsoonal influence']]},
+ 'Georgia':{primary:'C',zones:[['Cfa',94,'dominant humid subtropical climate'],['Cfb',6,'higher Appalachian areas in the north']]},
+ 'Hawaii':{primary:'A',zones:[['Af',35,'wet windward tropical rainforest areas'],['Am',25,'tropical monsoon areas'],['Aw',25,'leeward tropical wet/dry areas'],['Cfb',10,'cooler high elevation zones'],['ET',5,'highest volcanic summits']]},
+ 'Idaho':{primary:'B',zones:[['BSk',42,'Snake River Plain and dry basins'],['Dfb',30,'mountains and cooler uplands'],['Dsb',14,'dry-summer mountain zones'],['Dfc',10,'highest northern and central mountains'],['BWk',4,'localized cold desert areas']]},
+ 'Illinois':{primary:'D',zones:[['Dfa',78,'central and northern humid continental areas'],['Cfa',22,'southern humid subtropical transition']]},
+ 'Indiana':{primary:'D',zones:[['Dfa',75,'central and northern humid continental areas'],['Cfa',25,'southern humid subtropical transition']]},
+ 'Iowa':{primary:'D',zones:[['Dfa',88,'dominant hot-summer humid continental climate'],['Dfb',12,'cooler northern fringe']]},
+ 'Kansas':{primary:'D',zones:[['Dfa',50,'eastern and central humid continental areas'],['BSk',38,'western semi-arid High Plains'],['Cfa',12,'southeastern humid subtropical transition']]},
+ 'Kentucky':{primary:'C',zones:[['Cfa',80,'dominant humid subtropical climate'],['Dfa',20,'northern and upland humid continental transition']]},
+ 'Louisiana':{primary:'C',zones:[['Cfa',100,'humid subtropical climate statewide']]},
+ 'Maine':{primary:'D',zones:[['Dfb',70,'southern and central warm-summer humid continental areas'],['Dfc',30,'northern and higher elevation subarctic areas']]},
+ 'Maryland':{primary:'C',zones:[['Cfa',65,'coastal plain and warmer lowlands'],['Dfa',25,'northern and western transition'],['Cfb',10,'Appalachian highlands']]},
+ 'Massachusetts':{primary:'D',zones:[['Dfa',55,'warmer lowlands and eastern areas'],['Dfb',40,'interior and western uplands'],['Cfb',5,'localized maritime highland influence']]},
+ 'Michigan':{primary:'D',zones:[['Dfb',72,'dominant warm-summer humid continental climate'],['Dfa',18,'southern lower peninsula'],['Dfc',10,'Upper Peninsula and colder northern areas']]},
+ 'Minnesota':{primary:'D',zones:[['Dfb',62,'central and southern warm-summer humid continental areas'],['Dfc',28,'northern subarctic transition'],['Dfa',10,'far southern hot-summer areas']]},
+ 'Mississippi':{primary:'C',zones:[['Cfa',100,'humid subtropical climate statewide']]},
+ 'Missouri':{primary:'C',zones:[['Cfa',58,'southern and eastern humid subtropical areas'],['Dfa',42,'northern and western humid continental areas']]},
+ 'Montana':{primary:'D',zones:[['BSk',45,'eastern plains and dry valleys'],['Dfb',30,'mountains and western uplands'],['Dfc',18,'high mountain and northern cold areas'],['ET',7,'alpine tundra on highest ranges']]},
+ 'Nebraska':{primary:'D',zones:[['Dfa',46,'eastern and central humid continental areas'],['BSk',44,'western semi-arid High Plains'],['Dfb',10,'cooler northern and high plains areas']]},
+ 'Nevada':{primary:'B',zones:[['BWk',42,'cold desert basins'],['BSk',32,'semi-arid high desert and foothills'],['BWh',16,'southern low desert'],['Dsb',10,'higher mountain ranges']]},
+ 'New Hampshire':{primary:'D',zones:[['Dfb',70,'southern and central humid continental areas'],['Dfc',24,'northern and higher elevation subarctic areas'],['ET',6,'highest alpine summit zones']]},
+ 'New Jersey':{primary:'C',zones:[['Cfa',58,'coastal plain and southern lowlands'],['Dfa',35,'northern inland areas'],['Dfb',7,'cooler northwest uplands']]},
+ 'New Mexico':{primary:'B',zones:[['BSk',42,'high plains and plateau semi-arid areas'],['BWk',24,'cold desert basins'],['BWh',18,'southern hot desert areas'],['Cwb',8,'cooler highlands'],['Dfb',8,'highest mountain areas']]},
+ 'New York':{primary:'D',zones:[['Dfb',55,'upstate and interior warm-summer humid continental areas'],['Dfa',35,'lower elevations and warmer valleys'],['Cfa',7,'New York City and coastal lowlands'],['Dfc',3,'Adirondack highlands']]},
+ 'North Carolina':{primary:'C',zones:[['Cfa',78,'coastal plain and piedmont humid subtropical areas'],['Cfb',14,'Blue Ridge highlands'],['Dfb',8,'highest mountain areas']]},
+ 'North Dakota':{primary:'D',zones:[['Dfb',70,'dominant warm-summer humid continental climate'],['BSk',25,'drier western areas'],['Dfc',5,'cold northern fringe']]},
+ 'Ohio':{primary:'D',zones:[['Dfa',76,'dominant hot-summer humid continental climate'],['Cfa',18,'southern humid subtropical transition'],['Dfb',6,'cooler northeast and lake-influenced areas']]},
+ 'Oklahoma':{primary:'C',zones:[['Cfa',48,'eastern humid subtropical areas'],['BSk',34,'western semi-arid plains'],['BSh',12,'southwestern hot semi-arid areas'],['Dfa',6,'northern transition']]},
+ 'Oregon':{primary:'C',zones:[['Csb',35,'western valleys and coast Mediterranean/oceanic transition'],['Cfb',22,'cool coastal and wet western mountain areas'],['BSk',20,'eastern semi-arid plateau'],['Dsb',15,'Cascade and Blue Mountain zones'],['BWk',8,'localized cold desert basins']]},
+ 'Pennsylvania':{primary:'D',zones:[['Dfa',56,'southern and lower elevation humid continental areas'],['Dfb',38,'northern and upland areas'],['Cfa',6,'southeastern lowland transition']]},
+ 'Rhode Island':{primary:'D',zones:[['Dfa',70,'warmer lowlands'],['Cfa',20,'coastal humid subtropical transition'],['Dfb',10,'cooler interior pockets']]},
+ 'South Carolina':{primary:'C',zones:[['Cfa',98,'dominant humid subtropical climate'],['Cfb',2,'highest Blue Ridge fringe']]},
+ 'South Dakota':{primary:'D',zones:[['Dfa',45,'eastern and central humid continental areas'],['BSk',42,'western semi-arid plains'],['Dfb',13,'Black Hills and cooler northern areas']]},
+ 'Tennessee':{primary:'C',zones:[['Cfa',84,'dominant humid subtropical climate'],['Cfb',10,'Appalachian highlands'],['Dfa',6,'northern upland transition']]},
+ 'Texas':{primary:'C',zones:[['Cfa',34,'east Texas humid subtropical areas'],['BSh',25,'south and west hot semi-arid areas'],['BSk',18,'Panhandle and higher dry plains'],['BWh',14,'far west hot desert areas'],['Cwa',6,'localized dry-winter subtropical influence'],['Cfb',3,'higher cool uplands']]},
+ 'Utah':{primary:'B',zones:[['BSk',38,'semi-arid basins and plateaus'],['BWk',28,'cold desert basins'],['Dsb',16,'Wasatch and high mountain dry-summer zones'],['Dfb',12,'cooler mountain valleys'],['ET',6,'highest alpine areas']]},
+ 'Vermont':{primary:'D',zones:[['Dfb',78,'dominant warm-summer humid continental climate'],['Dfc',18,'higher Green Mountain areas'],['Dfa',4,'warmer low valleys']]},
+ 'Virginia':{primary:'C',zones:[['Cfa',72,'coastal plain, piedmont, and warmer valleys'],['Cfb',14,'Blue Ridge and Appalachian highlands'],['Dfa',14,'northern and western transition areas']]},
+ 'Washington':{primary:'C',zones:[['Csb',30,'Puget lowlands and dry-summer west side'],['Cfb',28,'coast and wet western mountain areas'],['BSk',20,'eastern semi-arid basins'],['Dsb',14,'Cascade and northeastern mountains'],['Dfc',8,'highest mountain zones']]},
+ 'West Virginia':{primary:'C',zones:[['Cfa',48,'lower valleys and warmer west/south areas'],['Dfa',28,'northern and lower mountain transition'],['Cfb',18,'cooler Appalachian highlands'],['Dfb',6,'highest elevations']]},
+ 'Wisconsin':{primary:'D',zones:[['Dfb',78,'dominant warm-summer humid continental climate'],['Dfa',18,'southern hot-summer transition'],['Dfc',4,'far northern colder areas']]},
+ 'Wyoming':{primary:'B',zones:[['BSk',46,'high plains, basins, and dry valleys'],['Dfb',24,'mountain foothills and cool uplands'],['Dfc',18,'high mountain and colder upland areas'],['BWk',8,'cold desert basins'],['ET',4,'alpine tundra']]}
+};
+const select=document.getElementById('stateSelect');
+Object.keys(DATA).sort().forEach(s=>{const o=document.createElement('option');o.value=s;o.textContent=s;select.appendChild(o)});
+select.value='Arizona';
+function renderMajorButtons(data){
+ const wrap=document.getElementById('majorButtons');wrap.innerHTML='';
+ ['A','B','C','D','E'].forEach(g=>{const b=document.createElement('div');b.className='clim-btn'+(g===data.primary?' active':'');b.innerHTML='<span class="dot"></span>'+GROUPS[g]+' ('+g+')';wrap.appendChild(b)});
+}
+function render(){
+ const state=select.value,data=DATA[state]; document.getElementById('stateName').textContent=state;
+ document.getElementById('confidence').textContent='Dominant group: '+GROUPS[data.primary]+' ('+data.primary+')';
+ const main=data.zones[0]; document.getElementById('summary').textContent=`${state} is primarily ${GROUPS[data.primary].toLowerCase()} at the state scale. The most common mapped subtype is ${main[0]} — ${NAMES[main[0]]}. Other listed classes capture important regional variation within the state.`;
+ renderMajorButtons(data);
+ const zl=document.getElementById('zoneList'); zl.innerHTML='';
+ data.zones.forEach(z=>{const div=document.createElement('div');div.className='zone';div.innerHTML=`<div class="swatch" style="background:${COLORS[z[0]]}">${z[0]}</div><div class="zoneBody"><div class="zoneTitle">${NAMES[z[0]]}</div><div class="zoneMeta"><span class="pct">Approx. state share: ${z[1]}%</span><br>${z[2]}</div></div>`;zl.appendChild(div)});
+ const groups=[...new Set(data.zones.map(z=>groupOf(z[0])))];
+ const gb=document.getElementById('groupBox');gb.innerHTML='';
+ ['A','B','C','D','E'].forEach(g=>{const div=document.createElement('div');div.className='groupTile '+(groups.includes(g)?'active':'');div.innerHTML=`<div class="groupLetter">${g}</div><div class="groupLabel">${GROUPS[g]}</div>`;gb.appendChild(div)});
+ document.getElementById('output').style.display='none';
+}
+function renderLegend(){
+ const lg=document.getElementById('legend');
+ Object.keys(COLORS).forEach(code=>{const item=document.createElement('div');item.className='leg';item.innerHTML=`<span class="legColor" style="background:${COLORS[code]}"></span><span>${code} · ${NAMES[code]}</span>`;lg.appendChild(item)});
+}
+function rowsForState(state){const d=DATA[state];return d.zones.map(z=>({State:state,Dominant_Group:GROUPS[d.primary]+' ('+d.primary+')',Koppen_Code:z[0],Climate_Name:NAMES[z[0]],Approx_State_Share:z[1]+'%',Notes:z[2]}));}
+function csvEscape(v){return '"'+String(v).replaceAll('"','""')+'"'}
+function downloadCSV(){const rows=rowsForState(select.value);const head=Object.keys(rows[0]);const csv=[head.join(','),...rows.map(r=>head.map(h=>csvEscape(r[h])).join(','))].join('\n');const blob=new Blob([csv],{type:'text/csv'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=select.value.replaceAll(' ','_')+'_koppen_climate_classification.csv';a.click();URL.revokeObjectURL(url)}
+function copySummary(){const state=select.value, d=DATA[state];const lines=[`State: ${state}`,`Dominant climate group: ${GROUPS[d.primary]} (${d.primary})`,'Likely Köppen classes:',...d.zones.map(z=>`- ${z[0]} | ${NAMES[z[0]]} | approx. ${z[1]}% | ${z[2]}`),'Note: State-level screening estimate; verify locally for field-level work.'];const box=document.getElementById('copyBox');box.value=lines.join('\n');document.getElementById('output').style.display='block';box.select();navigator.clipboard?.writeText(box.value)}
+select.addEventListener('change',render);renderLegend();render();
+</script>
+</body>
+</html>
